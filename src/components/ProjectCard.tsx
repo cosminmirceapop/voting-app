@@ -11,11 +11,8 @@ interface ProjectCardProps {
 export function ProjectCard({ project, onVote, onEdit }: ProjectCardProps) {
     const { user } = useAuth();
 
-    // Check ownership: favor userId, fallback to author name matching displayName
-    const isOwner = user && (
-        (project.userId && project.userId === user.uid) ||
-        (!project.userId && project.author === user.displayName)
-    );
+    // Check ownership: strictly by userId
+    const isOwner = user && project.userId === user.uid;
 
     return (
         <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-secondary-dark to-primary-dark p-6 shadow-xl transition-all duration-300 hover:scale-[1.02] hover:from-primary hover:to-primary-light border border-white/10">

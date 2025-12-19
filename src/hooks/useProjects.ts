@@ -21,7 +21,7 @@ export interface Project {
     title: string;
     description: string;
     author: string;
-    userId?: string;
+    userId: string;
     url?: string;
     githubUrl?: string;
     votes: number;
