@@ -52,7 +52,12 @@ export function useProjects() {
             }));
 
             // Sort client-side by votes
-            projectsWithVotes.sort((a, b) => b.votes - a.votes);
+            // Sort client-side by date added
+            projectsWithVotes.sort((a, b) => {
+                const dateA = a.createdAt?.toMillis ? a.createdAt.toMillis() : (a.createdAt?.seconds * 1000 || 0);
+                const dateB = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.createdAt?.seconds * 1000 || 0);
+                return dateB - dateA;
+            });
 
             setProjects(projectsWithVotes);
             setLoading(false);
@@ -134,7 +139,11 @@ export function useProjects() {
                         };
                     }
                     return p;
-                }).sort((a, b) => b.votes - a.votes);
+                }).sort((a, b) => {
+                    const dateA = a.createdAt?.toMillis ? a.createdAt.toMillis() : (a.createdAt?.seconds * 1000 || 0);
+                    const dateB = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.createdAt?.seconds * 1000 || 0);
+                    return dateB - dateA;
+                });
             });
 
         } catch (e) {
