@@ -53,7 +53,7 @@ c:/_W/__Pregatit/Sesiunea iarna 2025/code/voting_app/
     *   Users can only **Edit** their own projects.
 
 ### 4.2. Project Management (`useProjects.ts`)
-*   **Listing:** Real-time synchronization of projects from Firestore, ordered by vote count (descending).
+*   **Listing:** Real-time synchronization of projects from Firestore, ordered by **date added** (recent projects first).
 *   **Submission:** Users can submit a project with:
     *   Title, Description, Author Name.
     *   URL (Demo), GitHub URL.
