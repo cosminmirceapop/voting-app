@@ -27,7 +27,7 @@ const mockProject: Project = {
 
 describe('ProjectCard', () => {
     it('renders project details correctly', () => {
-        render(<ProjectCard project={mockProject} onVote={jest.fn()} />);
+        render(<ProjectCard project={mockProject} onVote={jest.fn()} onExpand={jest.fn()} />);
 
         expect(screen.getByText('Test Project')).toBeInTheDocument();
         expect(screen.getByText('A test project description')).toBeInTheDocument();
@@ -37,12 +37,14 @@ describe('ProjectCard', () => {
 
     it('calls onVote when vote button is clicked', () => {
         const handleVote = jest.fn();
-        render(<ProjectCard project={mockProject} onVote={handleVote} />);
+        const handleExpand = jest.fn(); // Ensure expand doesn't fire if stopPropagation works, though we can't easily test stopPropagation with just fireEvent on the button unless we check if parent click fired.
+        render(<ProjectCard project={mockProject} onVote={handleVote} onExpand={handleExpand} />);
 
         const voteButton = screen.getByTitle('Vote for this project');
         fireEvent.click(voteButton);
 
         expect(handleVote).toHaveBeenCalledWith('proj-1');
+        expect(handleExpand).not.toHaveBeenCalled();
     });
 
     it('disables vote button for owner', () => {
@@ -50,7 +52,7 @@ describe('ProjectCard', () => {
         const { useAuth } = require('../../context/AuthContext');
         useAuth.mockReturnValue({ user: { uid: 'user-456' } });
 
-        render(<ProjectCard project={mockProject} onVote={jest.fn()} />);
+        render(<ProjectCard project={mockProject} onVote={jest.fn()} onExpand={jest.fn()} />);
 
         const voteButton = screen.getByTitle('You cannot vote on your own project');
         expect(voteButton).toBeDisabled();
@@ -62,14 +64,25 @@ describe('ProjectCard', () => {
         useAuth.mockReturnValue({ user: { uid: 'user-456' } }); // Owner
 
         const handleEdit = jest.fn();
-        const { rerender } = render(<ProjectCard project={mockProject} onVote={jest.fn()} onEdit={handleEdit} />);
+        const { rerender } = render(<ProjectCard project={mockProject} onVote={jest.fn()} onEdit={handleEdit} onExpand={jest.fn()} />);
 
         expect(screen.getByTitle('Edit Project')).toBeInTheDocument();
 
         // Non-owner
         useAuth.mockReturnValue({ user: { uid: 'other-user' } });
-        rerender(<ProjectCard project={mockProject} onVote={jest.fn()} onEdit={handleEdit} />);
+        rerender(<ProjectCard project={mockProject} onVote={jest.fn()} onEdit={handleEdit} onExpand={jest.fn()} />);
 
         expect(screen.queryByTitle('Edit Project')).not.toBeInTheDocument();
+    });
+
+    it('calls onExpand when card is clicked', () => {
+        const handleExpand = jest.fn();
+        render(<ProjectCard project={mockProject} onVote={jest.fn()} onExpand={handleExpand} />);
+
+        const cardTitle = screen.getByText('Test Project');
+        // Click the closest common ancestor or just the element itself since event bubbles
+        fireEvent.click(cardTitle);
+
+        expect(handleExpand).toHaveBeenCalledWith(mockProject);
     });
 });

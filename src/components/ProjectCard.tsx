@@ -6,16 +6,20 @@ interface ProjectCardProps {
     project: Project;
     onVote: (id: string) => void;
     onEdit?: (project: Project) => void;
+    onExpand: (project: Project) => void;
 }
 
-export function ProjectCard({ project, onVote, onEdit }: ProjectCardProps) {
+export function ProjectCard({ project, onVote, onEdit, onExpand }: ProjectCardProps) {
     const { user } = useAuth();
 
     // Check ownership: strictly by userId
     const isOwner = user && project.userId === user.uid;
 
     return (
-        <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-secondary-dark to-primary-dark p-6 shadow-xl transition-all duration-300 hover:scale-[1.02] hover:from-primary hover:to-primary-light border border-white/10">
+        <div
+            onClick={() => onExpand(project)}
+            className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-secondary-dark to-primary-dark p-6 shadow-xl transition-all duration-300 hover:scale-[1.02] hover:from-primary hover:to-primary-light border border-white/10 cursor-pointer"
+        >
             <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary-light/20 blur-3xl transition-all group-hover:bg-accent/20" />
 
             <div className="relative z-10 flex flex-col h-full justify-between">
@@ -89,6 +93,7 @@ export function ProjectCard({ project, onVote, onEdit }: ProjectCardProps) {
                         )}
                         <button
                             onClick={(e: React.MouseEvent) => {
+                                e.stopPropagation();
                                 if (isOwner) return; // Prevent voting if owner
                                 onVote(project.id);
                             }}

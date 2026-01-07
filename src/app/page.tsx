@@ -5,12 +5,14 @@ import { useProjects } from '@/hooks/useProjects';
 import { useAuth } from '@/context/AuthContext';
 import { ProjectCard } from '@/components/ProjectCard';
 import { SubmitModal } from '@/components/SubmitModal';
+import { ProjectDetailsModal } from '@/components/ProjectDetailsModal';
 
 export default function Home() {
     const { projects, loading: projectsLoading, addProject, updateProject, voteProject, uploadImage } = useProjects();
     const { user, loading: authLoading, signInWithGoogle, logout } = useAuth();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingProject, setEditingProject] = useState<any>(null); // Type 'Project' would be better but requires import
+    const [expandedProject, setExpandedProject] = useState<any>(null);
 
     const isLoading = projectsLoading || authLoading;
 
@@ -34,6 +36,10 @@ export default function Home() {
     const handleEditProject = (project: any) => {
         setEditingProject(project);
         setIsModalOpen(true);
+    };
+
+    const handleExpandProject = (project: any) => {
+        setExpandedProject(project);
     };
 
     return (
@@ -117,6 +123,7 @@ export default function Home() {
                                                 project={project}
                                                 onVote={handleVote}
                                                 onEdit={handleEditProject}
+                                                onExpand={handleExpandProject}
                                             />
                                         ))}
                                 </div>
@@ -137,6 +144,7 @@ export default function Home() {
                                             project={project}
                                             onVote={handleVote}
                                             onEdit={handleEditProject}
+                                            onExpand={handleExpandProject}
                                         />
                                     ))}
                             </div>
@@ -150,6 +158,7 @@ export default function Home() {
                                 project={project}
                                 onVote={handleVote}
                                 onEdit={handleEditProject}
+                                onExpand={handleExpandProject}
                             />
                         ))}
                     </div>
@@ -166,6 +175,14 @@ export default function Home() {
                 onEdit={updateProject}
                 onUpload={uploadImage}
                 initialData={editingProject}
+            />
+
+            <ProjectDetailsModal
+                project={expandedProject}
+                isOpen={!!expandedProject}
+                onClose={() => setExpandedProject(null)}
+                onVote={handleVote}
+                onEdit={handleEditProject}
             />
         </main>
     );
