@@ -46,7 +46,75 @@ export function SubmitModal({ isOpen, onClose, onSubmit, onEdit, onUpload, initi
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+
+        // Input Validation & Sanitization
+        const cleanTitle = title.trim();
+        const cleanDescription = description.trim();
+        const cleanAuthor = author.trim();
+        const cleanUrl = url.trim();
+        const cleanGithubUrl = githubUrl.trim();
+
+        if (cleanTitle.length === 0) {
+            setErrorMessage('Title is required');
+            return;
+        }
+        if (cleanTitle.length > 100) {
+            setErrorMessage('Project title must be 100 characters or less');
+            return;
+        }
+
+        if (cleanDescription.length === 0) {
+            setErrorMessage('Description is required');
+            return;
+        }
+        if (cleanDescription.length > 600) {
+            setErrorMessage('Description must be 600 characters or less');
+            return;
+        }
+
+        if (cleanAuthor.length === 0) {
+            setErrorMessage('Author name is required');
+            return;
+        }
+        if (cleanAuthor.length > 100) {
+            setErrorMessage('Author name must be 100 characters or less');
+            return;
+        }
+
+        const isValidUrl = (str: string) => {
+            try {
+                new URL(str);
+                return true;
+            } catch {
+                return false;
+            }
+        };
+
+        if (cleanUrl) {
+            if (cleanUrl.length > 256) {
+                setErrorMessage('URL must be 256 characters or less');
+                return;
+            }
+            if (!isValidUrl(cleanUrl)) {
+                setErrorMessage('Please enter a valid URL (e.g., https://example.com)');
+                return;
+            }
+        }
+
+        if (cleanGithubUrl) {
+            if (cleanGithubUrl.length > 256) {
+                setErrorMessage('Github URL must be 256 characters or less');
+                return;
+            }
+            if (!isValidUrl(cleanGithubUrl)) {
+                setErrorMessage('Please enter a valid Github URL (e.g., https://github.com/user/repo)');
+                return;
+            }
+        }
+
         setIsUploading(true);
+        setErrorMessage('');
+
         console.log(initialData ? "Starting update..." : "Starting submission...");
         try {
             let imageUrl = initialData?.imageUrl; // Keep existing image by default
@@ -59,17 +127,17 @@ export function SubmitModal({ isOpen, onClose, onSubmit, onEdit, onUpload, initi
 
             if (initialData && onEdit) {
                 await onEdit(initialData.id, {
-                    title,
-                    description,
-                    author,
-                    url,
-                    githubUrl,
+                    title: cleanTitle,
+                    description: cleanDescription,
+                    author: cleanAuthor,
+                    url: cleanUrl,
+                    githubUrl: cleanGithubUrl,
                     imageUrl
                 });
                 alert("Project updated successfully!");
             } else {
                 if (!user) throw new Error("You must be logged in to submit a project.");
-                await onSubmit(title, description, author, user.uid, imageUrl, url, githubUrl);
+                await onSubmit(cleanTitle, cleanDescription, cleanAuthor, user.uid, imageUrl, cleanUrl, cleanGithubUrl);
                 alert("Project submitted successfully!");
             }
 
@@ -84,7 +152,7 @@ export function SubmitModal({ isOpen, onClose, onSubmit, onEdit, onUpload, initi
             setErrorMessage('');
         } catch (error: any) {
             console.error("Error submitting project:", error);
-            alert(`Failed to save project: ${error.message || error}`);
+            setErrorMessage(`Failed to save project: ${error.message || error}`);
         } finally {
             setIsUploading(false);
         }
@@ -105,6 +173,7 @@ export function SubmitModal({ isOpen, onClose, onSubmit, onEdit, onUpload, initi
                         <input
                             type="text"
                             required
+                            maxLength={100}
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
                             className="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2 focus:border-primary focus:outline-none dark:border-gray-700 dark:text-white"
@@ -119,6 +188,7 @@ export function SubmitModal({ isOpen, onClose, onSubmit, onEdit, onUpload, initi
                         <textarea
                             required
                             rows={3}
+                            maxLength={600}
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
                             className="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2 focus:border-primary focus:outline-none dark:border-gray-700 dark:text-white"
@@ -133,6 +203,7 @@ export function SubmitModal({ isOpen, onClose, onSubmit, onEdit, onUpload, initi
                         <input
                             type="url"
                             value={url}
+                            maxLength={256}
                             onChange={(e) => setUrl(e.target.value)}
                             className="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2 focus:border-primary focus:outline-none dark:border-gray-700 dark:text-white"
                             placeholder="https://myproject.com"
@@ -146,6 +217,7 @@ export function SubmitModal({ isOpen, onClose, onSubmit, onEdit, onUpload, initi
                         <input
                             type="url"
                             value={githubUrl}
+                            maxLength={256}
                             onChange={(e) => setGithubUrl(e.target.value)}
                             className="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2 focus:border-primary focus:outline-none dark:border-gray-700 dark:text-white"
                             placeholder="https://github.com/username/project"
@@ -159,6 +231,7 @@ export function SubmitModal({ isOpen, onClose, onSubmit, onEdit, onUpload, initi
                         <input
                             type="text"
                             required
+                            maxLength={100}
                             value={author}
                             onChange={(e) => setAuthor(e.target.value)}
                             className="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2 focus:border-primary focus:outline-none dark:border-gray-700 dark:text-white"
