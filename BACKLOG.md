@@ -1,11 +1,10 @@
 # BACKLOG
-- Projects should be linked to their creator by their id and not the author name. CUpdate the rules of creating and updating projects.
-- Projects should be sorted by the date added. The most recent projects should be displayed first.
-- If I log in I want to see a section with my own projects at the top  "My projects". the other projects should be in the "All projects" section.
+- [x] Projects should be linked to their creator by their id and not the author name. Update the rules for creating and updating projects based on this new rule.
+-[x] Projects should be sorted by the date added. The most recent projects should be displayed first.
+- [x] If I log in I want to see a section with my own projects at the top  "My projects". the other projects should be in the "All projects" section.
 - Before loging in I want to see the image that describes the app. Once I am loged in I want to see the projects.
-- Each user should only be alowed to add 2 projects. 
-- Projects should be linked to their user by their id and not the author name. 
-- Create a new page with the leaderboard of the projects with the most votes.
-- All text fields should have a maximum length of ?? characters. Define the number of characters per field
+- Create a parameter in the database stating how many projects each user should be allowed to add. Default value is 2. 
+- Create a new page with the leaderboard with a list of projects ordered by the number of votes. the list should be simple and not have any buttons or options. Each project should be on one line.
+- IN PROGRESS: All text fields should have a maximum length of ?? characters. Define the number of characters per field
 - When clicking on a project card it should expand to better see the photo and description.
-- Change the text "Vote for your favorite slope-side activities" with "Vote for your favorite projects"
+- [x] Change the text "Vote for your favorite slope-side activities" with "Vote for your favorite projects"

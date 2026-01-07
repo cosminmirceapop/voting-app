@@ -7,10 +7,12 @@ import { ProjectCard } from '@/components/ProjectCard';
 import { SubmitModal } from '@/components/SubmitModal';
 
 export default function Home() {
-    const { projects, loading, addProject, updateProject, voteProject, uploadImage } = useProjects();
-    const { user, signInWithGoogle, logout } = useAuth();
+    const { projects, loading: projectsLoading, addProject, updateProject, voteProject, uploadImage } = useProjects();
+    const { user, loading: authLoading, signInWithGoogle, logout } = useAuth();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingProject, setEditingProject] = useState<any>(null); // Type 'Project' would be better but requires import
+
+    const isLoading = projectsLoading || authLoading;
 
     const handleVote = (projectId: string) => {
         if (!user) {
@@ -46,7 +48,7 @@ export default function Home() {
                             Winter Project Challenge
                         </h1>
                         <p className="mt-2 text-lg text-primary font-medium">
-                            Vote for your favorite slope-side activities
+                            Vote for your favorite projects
                         </p>
                     </div>
 
@@ -94,9 +96,51 @@ export default function Home() {
 
 
 
-                {loading ? (
+                {isLoading ? (
                     <div className="flex justify-center pt-20">
                         <div className="h-12 w-12 animate-spin rounded-full border-4 border-white/20 border-t-blue-500" />
+                    </div>
+                ) : user ? (
+                    <div className="space-y-12">
+                        {/* My Projects Section */}
+                        {projects.some(p => p.userId === user.uid) && (
+                            <section>
+                                <h2 className="mb-6 font-serif text-3xl font-bold text-white">
+                                    My Projects
+                                </h2>
+                                <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+                                    {projects
+                                        .filter(p => p.userId === user.uid)
+                                        .map((project) => (
+                                            <ProjectCard
+                                                key={project.id}
+                                                project={project}
+                                                onVote={handleVote}
+                                                onEdit={handleEditProject}
+                                            />
+                                        ))}
+                                </div>
+                            </section>
+                        )}
+
+                        {/* All Projects Section */}
+                        <section>
+                            <h2 className="mb-6 font-serif text-3xl font-bold text-white">
+                                All Projects
+                            </h2>
+                            <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+                                {projects
+                                    .filter(p => p.userId !== user.uid)
+                                    .map((project) => (
+                                        <ProjectCard
+                                            key={project.id}
+                                            project={project}
+                                            onVote={handleVote}
+                                            onEdit={handleEditProject}
+                                        />
+                                    ))}
+                            </div>
+                        </section>
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
